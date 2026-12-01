@@ -21,7 +21,7 @@ const QUESTIONS = ROLE_NAMES.map((r) => ROLES[r].question).join(' ')
  * written the way we want people to write: plain words, sentences that lead into each other.
  */
 export const INSTRUCTIONS = [
-  `This is the Persuasion Taxonomy, from Coppica. It gives you a working model of the reader, a catalog of ${TECHNIQUES.length} persuasion techniques documented from real advertising, ` +
+  `This is the Persuasion Taxonomy, from Coppica. It gives you a working model of the reader, a catalog of persuasion techniques documented from real advertising, ` +
   'a way to check copy before anyone sees it, and the math behind A/B tests.',
 
   `The model of the reader is simple. Everyone who reads an ad, a page or an email is silently asking nine questions: ${QUESTIONS} ` +
