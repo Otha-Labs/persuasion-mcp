@@ -9,8 +9,8 @@
  *
  *   node scripts/voice-check.mjs [path/to/dist/index.js]
  */
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { Client } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { pathToFileURL } from 'node:url'
 import { resolve, dirname } from 'node:path'
 

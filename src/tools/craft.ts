@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
 import { awarenessSchema, roleSchema } from '../schemas.js'
 import { text } from '../format.js'
 import { type Role } from '../roles.js'
@@ -35,7 +35,7 @@ export function registerCraftTools(server: McpServer) {
         'Then it says what each option is betting on and which two to test. ' +
         'It answers requests to check or choose between headlines, hooks or subject lines, including "which one is best?" ' +
         "You won't get a score out of ten. Nobody can predict a winner from the words alone, and that includes this tool.",
-      inputSchema: {
+      inputSchema: z.object({
         slot: z.enum(SLOTS).describe(`Where the lines will appear: ${SLOTS.join(', ')}. Each spot has its own job, and the check tells you what it is.`),
         lines: z.array(z.object({
           text: z.string().min(2).max(500).describe('The line, exactly as written.'),
@@ -47,7 +47,7 @@ export function registerCraftTools(server: McpServer) {
         brief: briefSchema.optional(),
         follows: z.string().max(600).optional().describe('What the reader saw just before this line, like the ad before a landing page headline, or the headline or subject before a first line.'),
         awareness_level: awarenessSchema.optional(),
-      },
+      }),
     },
     async ({ slot, lines, brief, follows, awareness_level }) => {
       const info = SLOT_INFO[slot]
@@ -89,13 +89,13 @@ export function registerCraftTools(server: McpServer) {
         'It catches promises with no proof behind them and results with no mechanism, and it flags the generic buttons everyone uses, like "Learn more" and "Get started". ' +
         'Then it says how to fix each one. It covers claims like "results in days", "trusted by thousands" or "the #1 tool", and any button text. ' +
         'For a headline, it checks the claim only, not whether the headline does its job in its spot.',
-      inputSchema: {
+      inputSchema: z.object({
         claims: z.array(z.object({
           text: z.string().min(2).max(600).describe('The claim or the button text, exactly as written.'),
           type: z.enum(['headline', 'cta', 'body_claim']).describe('headline, cta (a button or call to action) or body_claim (a claim inside the copy).'),
           context: z.string().max(1500).optional().describe('For a claim in the body, the paragraph around it, so a mechanism named nearby still counts.'),
         })).min(1).max(30),
-      },
+      }),
     },
     async ({ claims }) => {
       const out = [`# ${plural(claims.length, 'claim')}, checked`]

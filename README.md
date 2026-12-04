@@ -95,7 +95,7 @@ npm run voice            # checks every model-facing string for machine tells
 
 The catalog in `data/` is a snapshot. `npm run export-data` refreshes it, and it needs read access to Coppica's database, so outside contributors can work against the snapshot as it is.
 
-The `src/http.ts` module exports `handleMcpRequest(request)`, which takes a web-standard `Request` and returns a `Response`. That makes it easy to host anywhere that speaks fetch: a Next.js route, a Vercel or Cloudflare function, or plain Node 18 and up.
+The `src/http.ts` module exports `handleMcpRequest(request)`, which takes a web-standard `Request` and returns a `Response`. That makes it easy to host anywhere that speaks fetch: a Next.js route, a Vercel or Cloudflare function, or plain Node 20 and up.
 
 ## Voice
 

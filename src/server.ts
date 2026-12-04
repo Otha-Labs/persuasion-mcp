@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { McpServer } from '@modelcontextprotocol/server'
+import { memorySkillFiles, SkillsExtension } from '@modelcontextprotocol/server/ext/skills'
+import { SKILL_TEXT } from './generated-skill.js'
 import { ROLE_NAMES, ROLES } from './roles.js'
 import { TECHNIQUES, CATALOG_META } from './data.js'
 import { cap } from './voice.js'
@@ -13,6 +15,8 @@ import { registerCraftTools } from './tools/craft.js'
 import { registerTestingTools } from './tools/testing.js'
 
 const VERSION = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version
+
+const skills = await SkillsExtension.load(memorySkillFiles({ 'persuasion-taxonomy/SKILL.md': SKILL_TEXT }))
 
 const QUESTIONS = ROLE_NAMES.map((r) => ROLES[r].question).join(' ')
 
@@ -58,7 +62,7 @@ function nineQuestionsDoc(): string {
 export function buildServer(): McpServer {
   const server = new McpServer(
     { name: 'persuasion-taxonomy', version: VERSION, title: 'The Persuasion Taxonomy (Coppica)' },
-    { instructions: INSTRUCTIONS },
+    { instructions: INSTRUCTIONS, capabilities: { tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false } } },
   )
 
   registerPlanTool(server)
@@ -85,7 +89,7 @@ export function buildServer(): McpServer {
 
   server.registerPrompt(
     'roast',
-    { title: 'Roast my copy', description: 'A line-by-line read of your copy against the nine questions every reader asks.', argsSchema: { copy: z.string(), goal: z.string().optional() } },
+    { title: 'Roast my copy', description: 'A line-by-line read of your copy against the nine questions every reader asks.', argsSchema: z.object({ copy: z.string(), goal: z.string().optional() }) },
     ({ copy, goal }) => prompt(
       `Roast this marketing copy${goal ? `. Its job is ${goal}` : ''}. Go through it line by line and label each line with the reader question it answers, then run diagnose_marketing_copy. ` +
       `Give me the three fixes that will matter most, with the rewritten lines, and don't soften it.\n\n${copy}`,
@@ -93,7 +97,7 @@ export function buildServer(): McpServer {
   )
   server.registerPrompt(
     'brief',
-    { title: 'Brief and draft', description: 'Plan the copy around the nine questions, write it, then check it before you see it.', argsSchema: { offer: z.string(), audience: z.string(), format: z.string().optional() } },
+    { title: 'Brief and draft', description: 'Plan the copy around the nine questions, write it, then check it before you see it.', argsSchema: z.object({ offer: z.string(), audience: z.string(), format: z.string().optional() }) },
     ({ offer, audience, format }) => prompt(
       `Write ${format ?? 'a landing page'} for this offer: ${offer}. The reader is ${audience}. Start with plan_marketing_copy, and make at least one of your moves a less expected one. ` +
       'Then write the draft, run diagnose_marketing_copy on it, and fix what it finds before you show it to me.',
@@ -101,17 +105,18 @@ export function buildServer(): McpServer {
   )
   server.registerPrompt(
     'why-not-converting',
-    { title: 'Why is this not converting?', description: 'Start from what you can see happening and work back to what the copy is missing.', argsSchema: { situation: z.string() } },
+    { title: 'Why is this not converting?', description: 'Start from what you can see happening and work back to what the copy is missing.', argsSchema: z.object({ situation: z.string() }) },
     ({ situation }) => prompt(`My marketing isn't converting. ${cap(situation)}\n\nWork out the symptom, run explain_why_not_converting, and tell me what to check first and what to test.`),
   )
   server.registerPrompt(
     'next-test',
-    { title: 'What should I test next?', description: 'Propose a test that teaches you something: two different answers to the same reader question.', argsSchema: { copy: z.string(), traffic: z.string().optional() } },
+    { title: 'What should I test next?', description: 'Propose a test that teaches you something: two different answers to the same reader question.', argsSchema: z.object({ copy: z.string(), traffic: z.string().optional() }) },
     ({ copy, traffic }) => prompt(
       'Propose the next A/B test for this copy, framed as two different answers to the same reader question. Use diagnose_marketing_copy to find the weakest question, ' +
       `find_persuasion_techniques to find the challenger, and plan_ab_test to size it${traffic ? `. Here is the traffic and conversion rate: ${traffic}` : ''}.\n\n${copy}`,
     ),
   )
 
+  skills.attach(server)
   return server
 }
