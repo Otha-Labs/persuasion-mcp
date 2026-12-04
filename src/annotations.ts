@@ -1,4 +1,4 @@
-import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
+import type { ToolAnnotations } from '@modelcontextprotocol/server'
 
 /**
  * The title and annotations every tool here shares. Each tool only reads the bundled catalog or does

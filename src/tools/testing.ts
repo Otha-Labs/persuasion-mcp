@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
 import { ROLES, type Role } from '../roles.js'
 import { roleSchema } from '../schemas.js'
 import { text, errorText } from '../format.js'
@@ -22,7 +22,7 @@ export function registerTestingTools(server: McpServer) {
         'and returns how many visitors each version needs and how many days to run. It also frames the test as two different answers to the same reader question, ' +
         'so the result teaches you something you can reuse, and not just that "B won". ' +
         'It answers questions like how long to run a test, how much traffic it needs, whether a test is worth running, or what to test next.',
-      inputSchema: {
+      inputSchema: z.object({
         baseline_conversion_rate_percent: z.number().positive().lt(100).describe('The current conversion rate, in percent, so 3 means 3% and 0.8 means 0.8%.'),
         minimum_detectable_lift_percent: z.number().positive().max(500).describe('The smallest relative lift worth detecting, in percent. 20 means a 20% lift, like going from 3% to 3.6%.'),
         daily_visitors: z.number().positive().describe('How many visitors a day enter the test, across all versions.'),
@@ -32,7 +32,7 @@ export function registerTestingTools(server: McpServer) {
         question: roleSchema.optional().describe('The reader question both versions answer, each in its own way.'),
         version_a: z.string().max(600).optional().describe('How version A answers it.'),
         version_b: z.string().max(600).optional().describe('How version B answers it.'),
-      },
+      }),
     },
     async (a) => {
       const base = a.baseline_conversion_rate_percent / 100
@@ -83,7 +83,7 @@ export function registerTestingTools(server: McpServer) {
         'and the chance each version really beats the original. It also warns you about the things that make a test result lie. Those include too few conversions, ' +
         "traffic that didn't split the way it should (a sample ratio mismatch), stopping the moment it looked good, and testing too many versions at once. " +
         "It answers questions like \"did my test win?\", \"is this significant?\", \"which version won?\" or \"should I keep it running?\"",
-      inputSchema: {
+      inputSchema: z.object({
         versions: z.array(z.object({
           name: z.string().min(1).max(120),
           visitors: z.number().int().positive(),
@@ -92,7 +92,7 @@ export function registerTestingTools(server: McpServer) {
         intended_split: z.array(z.number().positive()).optional().describe('How you meant to split the traffic, like [50, 50]. The default is an even split.'),
         confidence: z.number().min(0.8).max(0.999).default(0.95),
         question: roleSchema.optional().describe('The reader question the versions answered in different ways.'),
-      },
+      }),
     },
     async ({ versions, intended_split, confidence, question }) => {
       if (versions.some((v) => v.conversions > v.visitors)) return errorText('One of the versions has more conversions than visitors, so check the numbers.')

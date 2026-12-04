@@ -4,9 +4,8 @@
  * with --http over Streamable HTTP to dist/http.js served on a local port, or with --url=<endpoint>
  * against a running server.
  */
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createServer } from 'node:http'
 
 const remote = process.argv.find((a) => a.startsWith('--url='))?.slice(6)

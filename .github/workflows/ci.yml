@@ -23,3 +23,4 @@ jobs:
       - run: npm run smoke
       - run: npm run smoke -- --http
       - run: npm run voice
+      - run: npm run skill

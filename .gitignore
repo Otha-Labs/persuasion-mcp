@@ -5,3 +5,5 @@ persuasion-taxonomy-openai.zip
 # raw eval transcripts and scratch dirs stay local
 eval/*/results/
 eval/*/work/
+# Embedded from the single source skill during every build.
+src/generated-skill.ts

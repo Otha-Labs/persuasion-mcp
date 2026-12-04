@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
 import { ROLE_NAMES, ROLES, GOAL_REQUIREMENTS, GOAL_NOUN, GOAL_CLAUSE, FORMAT_LABEL, COHERENCE_CHECKS, expectedRoles, roleLabel, type Role, type Format, type Awareness } from '../roles.js'
 import { pickMoves, resolveCategory } from '../data.js'
 import { goalSchema, formatSchema, awarenessSchema, categorySchema, roleSchema, modeSchema } from '../schemas.js'
@@ -60,7 +60,7 @@ export function registerDiagnoseTool(server: McpServer) {
         'It also checks the order, whether the answers agree with each other, and the craft, pointing to the exact words that read as machine-written, like em dashes, ' +
         '"it\'s not X, it\'s Y" lines and sentences that all run the same length. Then it checks the opening line and suggests techniques from the catalog to fill the gap. ' +
         "It answers requests like \"is this good?\", \"roast this\", \"what's wrong with this copy?\" and \"how do I make it better?\"",
-      inputSchema: {
+      inputSchema: z.object({
         copy: z.string().min(10).max(30000).describe('The full copy, exactly as written.'),
         goal: goalSchema,
         format: formatSchema,
@@ -80,7 +80,7 @@ export function registerDiagnoseTool(server: McpServer) {
           audience: z.string().max(400).optional(),
           proof: z.string().max(400).optional(),
         }).optional().describe('The brief, if you have it: the brand, product, offer, audience and proof. With it, the opening line gets the swap test, which asks whether a competitor could send it unchanged.'),
-      },
+      }),
     },
     async ({ copy, goal, format, moves, awareness_level, category, headline, persuasion_mode, brief }) => {
       const cat = resolveCategory(category)

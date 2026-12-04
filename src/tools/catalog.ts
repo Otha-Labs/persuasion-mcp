@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
 import { ROLES, roleLabel, type Role } from '../roles.js'
 import { searchTechniques, lookupTechnique, resolveCategory, TECHNIQUES } from '../data.js'
 import { formatSchema, categorySchema, roleSchema } from '../schemas.js'
@@ -18,13 +18,13 @@ export function registerCatalogTools(server: McpServer) {
         'prove a claim or reframe a problem, and finds the techniques that do it. Each one comes with its name and ID, a one-line definition, a real example, ' +
         'how common it is in a category if you name one, and a link. ' +
         'It answers requests for tactics, angles or a less expected way to make a point.',
-      inputSchema: {
+      inputSchema: z.object({
         query: z.string().min(2).max(300).describe('What the copy should do, in plain words, like "handle a price objection".'),
         question: roleSchema.optional().describe('Limits the results to techniques that answer one reader question.'),
         format: formatSchema.optional(),
         category: categorySchema.optional(),
         limit: z.number().int().min(1).max(20).default(8),
-      },
+      }),
     },
     async ({ query, question, format, category, limit }) => {
       const cat = resolveCategory(category)
@@ -50,10 +50,10 @@ export function registerCatalogTools(server: McpServer) {
         'Look up one persuasion technique by its ID (like PT-PRV-10000), its slug or its name. You get the full definition, why it works, when it lands and when it backfires, ' +
         'real examples from advertising, related and opposite techniques, and a link you can cite. ' +
         'It answers questions like what a tactic is called or how it works.',
-      inputSchema: {
+      inputSchema: z.object({
         id: z.string().min(2).max(160).describe('The PT-ID, the slug or the exact name of the technique.'),
         category: categorySchema.optional(),
-      },
+      }),
     },
     async ({ id, category }) => {
       const t = lookupTechnique(id)

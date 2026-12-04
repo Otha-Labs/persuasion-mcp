@@ -1,6 +1,6 @@
 {
   "name": "@coppica/persuasion-mcp",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "description": "A free MCP server that helps any AI write and check marketing copy: the nine questions every reader asks, 767 persuasion techniques from real ads, copy diagnostics and A/B test math. No API key, no AI calls.",
   "mcpName": "com.coppica/persuasion-taxonomy",
   "type": "module",
@@ -24,12 +24,13 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "node scripts/embed-skill.mjs && tsc",
     "start": "node dist/index.js",
     "export-data": "node --env-file=../persuasion-taxonomy/.env.local scripts/export-catalog.mjs",
     "smoke": "node scripts/smoke.mjs",
     "voice": "node scripts/voice-check.mjs",
-    "prepublishOnly": "npm run build && npm run smoke && npm run smoke -- --http && npm run voice"
+    "prepublishOnly": "npm run build && npm run smoke && npm run smoke -- --http && npm run voice && npm run skill",
+    "skill": "node scripts/skill-check.mjs stdio skills/persuasion-taxonomy/SKILL.md node dist/index.js && node scripts/skill-check.mjs http skills/persuasion-taxonomy/SKILL.md dist/http.js"
   },
   "license": "MIT AND CC-BY-4.0",
   "author": "Coppica LLC (https://coppica.com)",
@@ -56,13 +57,14 @@
     "chatgpt"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.29.0",
-    "zod": "^3.23.0"
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.2.0"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
     "@supabase/supabase-js": "^2.45.0",
     "@types/node": "^20.0.0",
     "typescript": "^5.4.0"

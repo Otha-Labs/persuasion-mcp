@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
 import { ROLE_NAMES, ROLES, GOAL_REQUIREMENTS, GOAL_NOUN, GOAL_CLAUSE, FORMAT_LABEL, AWARENESS_WEIGHT, COHERENCE_CHECKS, expectedRoles, roleLabel, type Role } from '../roles.js'
 import { pickMoves, resolveCategory } from '../data.js'
 import { goalSchema, formatSchema, awarenessSchema, categorySchema, modeSchema } from '../schemas.js'
@@ -18,7 +18,7 @@ export function registerPlanTool(server: McpServer) {
         "Plan any piece of marketing copy, whether it's an ad, a landing page, a sales page or sales letter, an email, a subject line, a social post, a headline or a video script. " +
         'It takes the goal, the reader and the offer, and returns which of the nine questions every reader silently asks this piece has to answer, which ones deserve the most words for this reader, ' +
         'and a few ways to answer each one, drawn from real advertising and linked to the Persuasion Taxonomy. One option is always the established move and the rest are less expected.',
-      inputSchema: {
+      inputSchema: z.object({
         goal: goalSchema,
         format: formatSchema,
         audience: z.string().min(2).max(600).describe('Who will read it, as specifically as you can put it: their role, their situation and what they already believe.'),
@@ -27,7 +27,7 @@ export function registerPlanTool(server: McpServer) {
         category: categorySchema.optional(),
         persuasion_mode: modeSchema,
         options_per_question: z.number().int().min(2).max(6).default(4).describe('How many ways to answer each question you want to see. The default is 4.'),
-      },
+      }),
     },
     async ({ goal, format, audience, offer, awareness_level, category, persuasion_mode, options_per_question }) => {
       const cat = resolveCategory(category)

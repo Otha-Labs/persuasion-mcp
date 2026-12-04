@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
 import { ROLES, SYMPTOMS, SYMPTOM_MAP, roleLabel, type Role } from '../roles.js'
 import { pickMoves, resolveCategory } from '../data.js'
 import { formatSchema, categorySchema, modeSchema } from '../schemas.js'
@@ -18,7 +18,7 @@ export function registerWhyTool(server: McpServer) {
         "Whatever the symptom, you get back the reader questions most likely going unanswered, what to check in the copy first, and the problems copy can't fix, which are worth ruling out, " +
         'along with techniques to try and the test that would confirm the diagnosis. ' +
         "It answers questions like why marketing \"isn't working\", \"isn't converting\" or \"isn't selling\", or why results dropped.",
-      inputSchema: {
+      inputSchema: z.object({
         symptom: z.enum(SYMPTOMS).describe(
           'What you can see happening. Use low_click_through when people see it and don\'t click, high_bounce when they click and leave fast, reads_but_no_action when they read and don\'t convert, ' +
           'starts_but_abandons when they abandon the checkout or form, leads_dont_buy when signups never buy, buys_once_no_return for refunds, churn and no repeat orders, ' +
@@ -28,7 +28,7 @@ export function registerWhyTool(server: McpServer) {
         details: z.string().max(2000).optional().describe('Anything you know: the numbers, what changed recently, the offer and the audience.'),
         category: categorySchema.optional(),
         persuasion_mode: modeSchema,
-      },
+      }),
     },
     async ({ symptom, format, details, category, persuasion_mode }) => {
       const info = SYMPTOM_MAP[symptom]
