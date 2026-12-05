@@ -95,14 +95,14 @@ Every listing and review field comes from `plugin.json`, so the dashboard shows 
 |---|---|
 | `name` | `persuasion-taxonomy` |
 | `version` | `1.0.0` (the plugin package version, separate from the server's 1.0.4) |
-| `description` | Plan and check marketing copy against the nine questions every reader asks, using 767 persuasion techniques documented from real advertising. |
+| `description` | Plan and check marketing copy against the nine questions every reader asks, using a catalog of persuasion techniques documented from real advertising. |
 | `author` | Coppica LLC, support@coppica.com, https://coppica.com |
 | `homepage` | https://taxonomy.coppica.com |
 | `repository` | https://github.com/Otha-Labs/persuasion-mcp |
 | `license` | MIT AND CC-BY-4.0 |
 | `interface.displayName` | Persuasion Taxonomy (19 of 30 characters) |
 | `interface.shortDescription` | Plan and check marketing copy (29 of 30) |
-| `interface.longDescription` | See below (1,797 of 4,000) |
+| `interface.longDescription` | See below (1,793 of 4,000) |
 | `interface.developerName` | Coppica LLC |
 | `interface.category` | Business & Operations |
 | `interface.capabilities` | Plan marketing copy; Review and roast copy; Check headlines and subject lines; Check claims and calls to action; Diagnose low conversion; Search persuasion techniques; Look up a technique; Plan an A/B test; Read an A/B test result |
@@ -134,7 +134,7 @@ What it can do:
 - Check headlines, hooks and subject lines, and compare options against each other.
 - Check claims and buttons for vague superlatives and promises with no proof behind them.
 - Work out why an ad, a page or an email isn't converting, starting with the problems copy can't fix.
-- Search a catalog of 767 named persuasion techniques documented from real advertising. Each comes with a definition, a real example and a link to its page on taxonomy.coppica.com.
+- Search a catalog of named persuasion techniques documented from real advertising. Each comes with a definition, a real example and a link to its page on taxonomy.coppica.com.
 - Size an A/B test and read its result, with warnings about what makes a result unreliable.
 
 Who it's for: founders, marketers, copywriters and anyone who writes to sell.
@@ -168,7 +168,7 @@ Every tool has `readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: f
 
 - **readOnlyHint true**: it reads the catalog bundled with the server or does arithmetic, and returns text. It writes nothing and stores nothing.
 - **destructiveHint false**: it can't create, change, send or delete anything.
-- **openWorldHint false**: it works only on the bundled catalog of 767 techniques and the numbers it is given. It doesn't reach the web, another service or anyone's account.
+- **openWorldHint false**: it works only on the bundled catalog of techniques and the numbers it is given. It doesn't reach the web, another service or anyone's account.
 
 What each tool reads:
 

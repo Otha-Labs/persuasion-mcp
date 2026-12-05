@@ -6,7 +6,7 @@
     {
       "name": "persuasion-taxonomy",
       "source": "./",
-      "description": "Plan, check and fix marketing copy against the nine questions every reader asks, with 766 persuasion techniques from real ads and A/B test math. Free, no API key.",
+      "description": "Plan, check and fix marketing copy against the nine questions every reader asks, with a catalog of persuasion techniques from real ads and A/B test math. Free, no API key.",
       "homepage": "https://taxonomy.coppica.com",
       "license": "MIT"
     }
