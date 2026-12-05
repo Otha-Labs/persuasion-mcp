@@ -1,6 +1,6 @@
 {
   "name": "@coppica/persuasion-mcp",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "A free MCP server that helps any AI write and check marketing copy: the nine questions every reader asks, 767 persuasion techniques from real ads, copy diagnostics and A/B test math. No API key, no AI calls.",
   "mcpName": "com.coppica/persuasion-taxonomy",
   "type": "module",
@@ -61,7 +61,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
-    "zod": "^4.2.0"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4.0",

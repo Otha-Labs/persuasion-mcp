@@ -111,6 +111,57 @@ for (const [name, args] of calls) {
     console.log(`\n==================== ${name} THREW: ${e.message}`)
   }
 }
+
+// Required inputs (1.1.1): what a tool's input schema lists as required has to be what the server refuses a call without,
+// and every other input has to be one a call can leave out. Installed beside a zod older than the one its checks ran on,
+// 1.1.0 stopped listing the question of a move, and of a headline answer, as required, and still refused a call that left
+// one out. Each input the calls above send is left out once, at every level, and the answer is held to the schema. An
+// input those calls never send is already shown to be optional by the call that went through without it. A remote server
+// is spared the extra calls, which would meet its rate limit.
+const requiredFailures = []
+let requiredChecked = 0
+/** Every input a tool's schema names inside `value`, at every level, as [path, the object that holds it, its key, the schema of that object]. */
+function* namedInputs(value, schema, path = '') {
+  if (Array.isArray(value)) {
+    if (value.length && schema?.items) yield* namedInputs(value[0], schema.items, `${path}[0]`)
+    return
+  }
+  if (!value || typeof value !== 'object' || !schema?.properties) return
+  for (const key of Object.keys(schema.properties)) {
+    const at = path ? `${path}.${key}` : key
+    yield [at, value, key, schema]
+    if (key in value) yield* namedInputs(value[key], schema.properties[key], at)
+  }
+}
+if (!remote) {
+  for (const [name, args] of calls) {
+    if (!(name in bodies)) continue
+    const sent = structuredClone(args)
+    for (const [at, holder, key, node] of namedInputs(sent, tools.find((t) => t.name === name).inputSchema)) {
+      const required = (node.required ?? []).includes(key)
+      requiredChecked++
+      if (!(key in holder)) {
+        if (required) requiredFailures.push(`${name}: the schema lists ${at} as required, and the call above was answered without it`)
+        continue
+      }
+      const kept = holder[key]
+      delete holder[key]
+      let res
+      try {
+        res = await client.callTool({ name, arguments: sent })
+      } catch (e) {
+        res = { isError: true, content: [{ type: 'text', text: e.message }] }
+      }
+      holder[key] = kept
+      const said = (res.content ?? []).map((c) => c.text ?? '').join(' ').replace(/\s+/g, ' ')
+      const refused = res.isError === true && /Input validation error|Invalid arguments/.test(said)
+      if (required && !refused) requiredFailures.push(`${name}: the schema lists ${at} as required, and a call without it was not refused as invalid input: ${said.slice(0, 160)}`)
+      if (!required && refused) requiredFailures.push(`${name}: the schema does not list ${at} as required, and a call without it was refused: ${said.slice(0, 160)}`)
+    }
+  }
+  for (const f of requiredFailures) console.log(`REQUIRED CHECK FAILED: ${f}`)
+  console.log(`\nrequired inputs: ${requiredChecked} inputs checked against the tool list, ${requiredFailures.length} disagree`)
+}
 await client.close()
 httpServer?.close()
 
@@ -128,5 +179,6 @@ for (const [name, body] of Object.entries(bodies)) {
 }
 for (const f of linkFailures) console.log(`LINK CHECK FAILED: ${f}`)
 
-console.log(`\n${calls.length - failed}/${calls.length} tools OK${useHttp ? ' over HTTP' : ''}, link attribution ${linkFailures.length ? 'FAILED' : 'OK'}, annotations ${annotationFailures.length ? 'FAILED' : 'OK'}`)
-process.exit(failed || linkFailures.length || annotationFailures.length ? 1 : 0)
+const requiredResult = remote ? 'not checked on a remote server' : requiredFailures.length ? 'FAILED' : 'OK'
+console.log(`\n${calls.length - failed}/${calls.length} tools OK${useHttp ? ' over HTTP' : ''}, link attribution ${linkFailures.length ? 'FAILED' : 'OK'}, annotations ${annotationFailures.length ? 'FAILED' : 'OK'}, required inputs ${requiredResult}`)
+process.exit(failed || linkFailures.length || annotationFailures.length || requiredFailures.length ? 1 : 0)
