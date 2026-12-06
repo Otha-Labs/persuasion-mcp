@@ -1,6 +1,7 @@
 # A version that lands on main publishes itself: first to npm through trusted publishing, which needs no stored token, then to
-# the MCP registry. Each step runs only when its target does not have this version yet, so a rerun or a merge with no version
-# bump publishes nothing. The registry step waits, with a warning, until the MCP_PRIVATE_KEY secret exists.
+# the MCP registry. Each part runs only when its target does not have this version yet, so a rerun or a merge with no version
+# bump publishes nothing. The registry job reads MCP_PRIVATE_KEY from the mcp-registry environment, which only the main branch
+# may use, and it waits, with a warning, until that key exists.
 name: Publish
 
 on:
@@ -22,8 +23,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    env:
-      MCP_PUBLISHER_VERSION: v1.8.1
+    outputs:
+      registry: ${{ steps.new.outputs.registry }}
     steps:
       - uses: actions/checkout@v5
 
@@ -66,11 +67,29 @@ jobs:
         if: steps.new.outputs.npm == 'true'
         run: npm publish --access public
 
+  # The registry entry has its own job, because a job reads the mcp-registry environment's key only when it declares that
+  # environment, and the environment admits only the main branch.
+  registry:
+    needs: publish
+    if: github.ref == 'refs/heads/main' && needs.publish.outputs.registry == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: mcp-registry
+      deployment: false
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
       # npm can take a minute or two to serve a version it has just accepted, and the registry checks that the version is on
-      # npm, so the registry step waits for it. On 2026-11-10 the registry step ran 4 seconds after npm accepted 1.0.5 and
+      # npm, so this job waits for it. On 2026-11-10 the registry step ran 4 seconds after npm accepted 1.0.5 and
       # was refused with a 404, and the entry needed a second run by hand.
       - name: Wait until npm serves this version
-        if: steps.new.outputs.registry == 'true'
         run: |
           set -euo pipefail
           name="$(node -p "require('./package.json').name")"
@@ -86,11 +105,9 @@ jobs:
           exit 1
 
       - name: Install cosign
-        if: steps.new.outputs.registry == 'true'
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
 
       - name: Publish to the MCP registry
-        if: steps.new.outputs.registry == 'true'
         env:
           MCP_PRIVATE_KEY: ${{ secrets.MCP_PRIVATE_KEY }}
         run: |
